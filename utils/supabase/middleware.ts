@@ -34,9 +34,14 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   const pathname = request.nextUrl.pathname
-  const isPublic = PUBLIC_PATHS.some(
-    (path) => pathname === path || pathname.startsWith(`${path}/`)
-  )
+  // API routes enforce their own auth and must return JSON (401), never an HTML
+  // redirect — otherwise public endpoints like /api/signup get bounced to /login.
+  const isApi = pathname.startsWith('/api')
+  const isPublic =
+    isApi ||
+    PUBLIC_PATHS.some(
+      (path) => pathname === path || pathname.startsWith(`${path}/`)
+    )
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone()
