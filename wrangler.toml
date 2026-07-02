@@ -1,0 +1,7 @@
+# Cloudflare Pages configuration for the Next.js app (via @cloudflare/next-on-pages).
+name = "dutch-crm"
+compatibility_date = "2024-11-01"
+# Required so the Node.js APIs used by Next.js / Supabase work on the Workers runtime.
+compatibility_flags = ["nodejs_compat"]
+# Output produced by `npm run pages:build`.
+pages_build_output_dir = ".vercel/output/static"

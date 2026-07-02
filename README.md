@@ -62,15 +62,35 @@ collega opent de link, kiest een naam en wachtwoord en doet mee als teamlid.
 > je Supabase-project (Authentication → Email). De app valt terug op de
 > deelbare link als er geen e-mail is ingesteld.
 
-## 6. Deployen
+## 6. Deployen (Cloudflare Pages)
+
+De app draait op Cloudflare Pages via de `@cloudflare/next-on-pages`-adapter.
 
 1. Push dit project naar een GitHub-repository.
-2. Importeer de repository in [Vercel](https://vercel.com).
-3. Vul bij **Environment Variables** de drie sleutels uit stap 3 in:
+2. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**,
+   kies de repository.
+3. Build-instellingen:
+   - **Framework preset:** Next.js
+   - **Build command:** `npx @cloudflare/next-on-pages`
+   - **Build output directory:** `.vercel/output/static`
+4. **Settings → Functions → Compatibility flags:** voeg `nodejs_compat` toe
+   (voor zowel Production als Preview). Compatibility date: `2024-11-01` of later.
+5. **Settings → Environment variables** — vul de drie sleutels uit stap 3 in
+   (voor Production én Preview):
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
-4. Deploy. Vercel bouwt en host de app automatisch bij elke push.
+6. Deploy. Cloudflare bouwt en host de app automatisch bij elke push.
+
+Lokaal testen van de Cloudflare-build:
+
+```bash
+npm run pages:build      # bouwt de Cloudflare-versie in .vercel/output/static
+npm run pages:preview    # draait de gebouwde app lokaal via wrangler
+```
+
+> Deployen op Vercel kan ook (native Next.js, zonder adapter): importeer de repo
+> op vercel.com en vul dezelfde drie environment variables in.
 
 ## Techniek
 

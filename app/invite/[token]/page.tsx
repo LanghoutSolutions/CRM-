@@ -2,6 +2,8 @@ import Link from 'next/link'
 import { createAdminClient } from '@/utils/supabase/admin'
 import { AcceptInviteForm } from './accept-form'
 
+export const runtime = 'edge'
+
 export default async function InvitePage({
   params,
 }: {

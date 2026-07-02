@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/utils/supabase/admin'
 
+export const runtime = 'edge'
+
 interface AcceptBody {
   token?: string
   name?: string

@@ -6,6 +6,9 @@ import { BottomNav } from '@/components/layout/bottom-nav'
 import { PendingApproval } from '@/components/layout/pending-approval'
 import type { Organization, Profile } from '@/lib/types'
 
+// Cloudflare Pages runs server code on the Workers (edge) runtime.
+export const runtime = 'edge'
+
 export default async function DashboardLayout({
   children,
 }: {

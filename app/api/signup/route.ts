@@ -3,6 +3,8 @@ import { createAdminClient } from '@/utils/supabase/admin'
 import { createClient } from '@/utils/supabase/server'
 import { slugify } from '@/lib/utils'
 
+export const runtime = 'edge'
+
 interface SignupBody {
   name?: string
   email?: string
