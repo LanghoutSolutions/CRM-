@@ -23,6 +23,7 @@ type FormValues = z.infer<typeof schema>
 export default function SignupPage() {
   const router = useRouter()
   const [loading, setLoading] = React.useState(false)
+  const [formError, setFormError] = React.useState<string | null>(null)
   const {
     register,
     handleSubmit,
@@ -31,12 +32,22 @@ export default function SignupPage() {
 
   async function onSubmit(values: FormValues) {
     setLoading(true)
+    setFormError(null)
 
-    const res = await fetch('/api/signup', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(values),
-    })
+    let res: Response
+    try {
+      res = await fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      })
+    } catch {
+      setLoading(false)
+      const msg = 'Kan de server niet bereiken. Controleer je internetverbinding.'
+      setFormError(msg)
+      toast.error(msg)
+      return
+    }
 
     const data = (await res.json().catch(() => ({}))) as {
       ok?: boolean
@@ -49,9 +60,13 @@ export default function SignupPage() {
     if (!res.ok) {
       setLoading(false)
       console.error('Signup mislukt:', res.status, data)
-      toast.error(data.error ?? 'Er ging iets mis. Probeer het opnieuw.', {
-        description: data.detail ?? undefined,
-      })
+      const msg =
+        data.error ??
+        (res.status >= 500
+          ? 'Er ging iets mis aan onze kant. Probeer het later opnieuw.'
+          : 'Aanmelden is mislukt. Controleer je gegevens en probeer opnieuw.')
+      setFormError(data.detail ? `${msg} (${data.detail})` : msg)
+      toast.error(msg, { description: data.detail ?? undefined })
       return
     }
 
@@ -103,6 +118,15 @@ export default function SignupPage() {
             Maak een account aan. Nieuwe accounts worden eerst door een beheerder
             goedgekeurd voordat je toegang krijgt.
           </p>
+
+          {formError ? (
+            <div
+              role="alert"
+              className="mb-4 rounded-lg border border-[--danger] bg-[--danger-bg] px-3 py-2 text-[13px] text-[#991B1B]"
+            >
+              {formError}
+            </div>
+          ) : null}
 
           <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
             <Field label="Naam" htmlFor="name" error={errors.name?.message}>

@@ -68,15 +68,12 @@ export async function POST(request: Request) {
     )
   }
 
-  // Best-effort e-mail delivery. When SMTP is not configured this may fail —
-  // the returned invite link lets the owner share it manually.
+  // Return a shareable invite link. We deliberately do NOT call
+  // inviteUserByEmail here: that would create an auth user up front, which then
+  // collides with both self-signup and our own /api/invite/accept flow (which
+  // creates the user when the invite is accepted). The owner shares this link.
   const origin = new URL(request.url).origin
   const link = `${origin}/invite/${invitation.token}`
-  try {
-    await admin.auth.admin.inviteUserByEmail(email, { redirectTo: link })
-  } catch {
-    // Ignore — the link is still returned below.
-  }
 
   return NextResponse.json({ invitation, link })
 }

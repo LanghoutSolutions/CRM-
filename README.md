@@ -92,6 +92,49 @@ npm run pages:preview    # draait de gebouwde app lokaal via wrangler
 > Deployen op Vercel kan ook (native Next.js, zonder adapter): importeer de repo
 > op vercel.com en vul dezelfde drie environment variables in.
 
+## Externe API — leads aanmaken
+
+Externe systemen kunnen leads aanmaken via `POST /api/external/leads`. Het
+endpoint is beveiligd met een vaste sleutel in de header `X-API-Key`, die je
+instelt als omgevingsvariabele **`EXTERNAL_API_KEY`** (lokaal in `.env.local`,
+en in productie als secret in Cloudflare Pages). Genereer een sleutel met
+`openssl rand -hex 32`.
+
+**Velden in de body** (JSON): `company` (verplicht), `name`, `location`,
+`phone`, `email`, `has_website` (boolean), `industry`, `stage`
+(`new`/`contacted`/`qualified`/`proposal`/`won`/`lost`), `contact_status`,
+`classification` (`A`/`B`/`C`), `value` (getal), `source`, `notes`,
+`assigned_to_email` (het profiel-UUID wordt opgezocht via dit e-mailadres; de
+lead wordt aan de organisatie van dat teamlid gekoppeld).
+
+**Voorbeeldverzoek:**
+
+```bash
+curl -X POST https://crmtoolbox.pages.dev/api/external/leads \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: JOUW_EXTERNAL_API_KEY" \
+  -d '{
+    "company": "Voorbeeld Vloeren BV",
+    "name": "Jan Jansen",
+    "location": "Utrecht",
+    "phone": "0612345678",
+    "email": "jan@voorbeeldvloeren.nl",
+    "has_website": true,
+    "industry": "Vloerenlegger",
+    "stage": "new",
+    "contact_status": "Nieuw",
+    "classification": "A",
+    "value": 2500,
+    "source": "website-formulier",
+    "notes": "Aangevraagd via het contactformulier.",
+    "assigned_to_email": "thomasl1@hotmail.nl"
+  }'
+```
+
+**Antwoorden:** `201` met `{ "ok": true, "lead": { … } }` bij succes;
+`401` bij een ongeldige `X-API-Key`; `400` bij validatiefouten (met een
+`details`-lijst) of een onbekend `assigned_to_email`.
+
 ## Techniek
 
 Next.js 14 (App Router) · TypeScript · Tailwind CSS · Supabase (`@supabase/ssr`)
